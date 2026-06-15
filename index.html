@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trova la tua taglia</title>
+<style>
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: #E0DDD6;
+    --border-strong: #C8C4BB;
+    --text: #1A1916;
+    --text-muted: #7A776E;
+    --text-faint: #B0ADA5;
+    --accent: #1A1916;
+    --accent-soft: #EDECEA;
+    --success: #1D6B3E;
+    --success-bg: #EAF5EE;
+    --warn-bg: #FDF3E3;
+    --warn-text: #7A5A00;
+    --danger-bg: #FDF0F0;
+    --danger-text: #8B2020;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131210;
+      --surface: #1E1C19;
+      --border: #2E2C28;
+      --border-strong: #3E3B36;
+      --text: #F0EDE8;
+      --text-muted: #8A877F;
+      --text-faint: #4A4742;
+      --accent: #F0EDE8;
+      --accent-soft: #252320;
+      --success: #4CAF72;
+      --success-bg: #0F2A1C;
+      --warn-bg: #1E1800;
+      --warn-text: #D4A820;
+      --danger-bg: #1E0A0A;
+      --danger-text: #E05050;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+  }
+  .app-header {
+    width: 100%;
+    max-width: 560px;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-logo {
+    width: 36px; height: 36px;
+    background: var(--text);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--bg);
+    font-size: 18px;
+  }
+  .app-name { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .app-tagline { font-size: 13px; color: var(--text-muted); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Progress */
+  .progress-bar {
+    display: flex; gap: 6px; margin-bottom: 2rem;
+  }
+  .progress-segment {
+    height: 3px; flex: 1; border-radius: 99px;
+    background: var(--border);
+    transition: background 0.3s ease;
+  }
+  .progress-segment.done { background: var(--text); }
+  .progress-segment.active { background: var(--text-muted); }
+
+  .step-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-faint);
+    margin-bottom: 0.4rem;
+  }
+  .step-title {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.03em;
+    color: var(--text); margin-bottom: 0.4rem; line-height: 1.2;
+  }
+  .step-sub {
+    font-size: 14px; color: var(--text-muted); margin-bottom: 1.75rem; line-height: 1.5;
+  }
+
+  /* Chip grid */
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .chip {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 6px; padding: 14px 16px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-md); cursor: pointer;
+    transition: all 0.15s ease; text-align: left;
+    font-size: 14px; font-weight: 500; color: var(--text);
+  }
+  .chip:hover { border-color: var(--border-strong); background: var(--accent-soft); }
+  .chip.sel {
+    background: var(--text); color: var(--bg);
+    border-color: var(--text);
+  }
+  .chip .chip-icon { font-size: 22px; line-height: 1; }
+  .chip .chip-label { font-size: 13px; font-weight: 600; }
+  .chip .chip-sub { font-size: 11px; opacity: 0.6; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 11px 22px; border-radius: var(--radius-md);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--text); color: var(--bg);
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent; color: var(--text-muted);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--border-strong); color: var(--text); }
+  .btn-row { display: flex; gap: 10px; align-items: center; }
+
+  /* Fields */
+  .fields-grid {
+    display: flex; flex-direction: column; gap: 16px;
+    margin-bottom: 1.75rem;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .field-opt { font-size: 11px; font-weight: 400; color: var(--text-faint); }
+  .field-input {
+    width: 100%; padding: 10px 14px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 15px; color: var(--text);
+    outline: none; transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--text); }
+  .field-input.error { border-color: var(--danger-text); }
+  select.field-input { cursor: pointer; }
+
+  /* Info button */
+  .info-btn {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent-soft); border: 1px solid var(--border);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--text-muted);
+    flex-shrink: 0; transition: all 0.15s;
+  }
+  .info-btn:hover { background: var(--border); color: var(--text); }
+
+  /* Tooltip panel */
+  .tooltip-overlay {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.35); align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .tooltip-overlay.open { display: flex; }
+  .tooltip-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-xl); padding: 1.5rem;
+    max-width: 340px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+  .tooltip-panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .tooltip-panel p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+  .tooltip-close {
+    float: right; background: none; border: none; cursor: pointer;
+    font-size: 18px; color: var(--text-muted); margin-top: -4px;
+  }
+  .measure-svg { width: 100%; margin: 0.5rem 0; }
+
+  /* Skip toggle */
+  .skip-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-muted); margin-top: 6px; cursor: pointer;
+    user-select: none;
+  }
+  .skip-row input[type=checkbox] { accent-color: var(--text); width: 15px; height: 15px; }
+
+  /* Brand search */
+  .brand-search-wrap { position: relative; }
+  .brand-dropdown {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-md); overflow: hidden; z-index: 10;
+    box-shadow: var(--shadow); display: none;
+  }
+  .brand-dropdown.open { display: block; }
+  .brand-option {
+    padding: 10px 14px; font-size: 14px; cursor: pointer;
+    color: var(--text); display: flex; align-items: center; gap: 8px;
+  }
+  .brand-option:hover { background: var(--accent-soft); }
+  .brand-cat { font-size: 11px; color: var(--text-faint); margin-left: auto; }
+
+  /* Fit preference */
+  .fit-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .fit-chip {
+    padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border); cursor: pointer; background: var(--bg);
+    color: var(--text); transition: all 0.15s;
+  }
+  .fit-chip.sel { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* Results */
+  .result-hero {
+    text-align: center; padding: 1.5rem 1rem 1rem;
+    border-bottom: 1px solid var(--border); margin-bottom: 1.25rem;
+  }
+  .result-size-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 6px; }
+  .result-size-main { font-size: 72px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--text); }
+  .result-size-range { font-size: 28px; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
+  .result-conf {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 10px; padding: 4px 12px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+  }
+  .conf-high { background: var(--success-bg); color: var(--success); }
+  .conf-mid { background: var(--warn-bg); color: var(--warn-text); }
+  .conf-low { background: var(--danger-bg); color: var(--danger-text); }
+
+  .equiv-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px; margin-bottom: 1.25rem;
+  }
+  .equiv-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 10px 12px; text-align: center;
+  }
+  .equiv-system { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 3px; }
+  .equiv-val { font-size: 20px; font-weight: 700; color: var(--text); }
+
+  .notice {
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 13px; line-height: 1.5; margin-bottom: 1rem;
+  }
+  .notice-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .notice-info { background: var(--accent-soft); color: var(--text-muted); border: 1px solid var(--border); }
+
+  .save-profile-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--accent-soft);
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    margin-bottom: 1.25rem; gap: 12px;
+  }
+  .save-profile-row p { font-size: 13px; color: var(--text-muted); }
+  .toggle {
+    position: relative; width: 40px; height: 22px; flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0; cursor: pointer;
+    background: var(--border-strong); border-radius: 99px; transition: 0.2s;
+  }
+  .toggle-slider:before {
+    content: ''; position: absolute; height: 16px; width: 16px;
+    left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s;
+  }
+  .toggle input:checked + .toggle-slider { background: var(--text); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.5rem; border-radius: var(--radius-lg); }
+    .result-size-main { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-logo">📐</div>
+  <div>
+    <div class="app-name">Trova la taglia</div>
+    <div class="app-tagline">Misure precise, acquisti giusti</div>
+  </div>
+</header>
+
+<div class="card" id="main-card">
+  <div id="app-root"></div>
+</div>
+
+<!-- Tooltip overlay -->
+<div class="tooltip-overlay" id="tooltip-overlay" onclick="closeTooltip(event)">
+  <div class="tooltip-panel" id="tooltip-panel">
+    <button class="tooltip-close" onclick="closeTooltip(null, true)">✕</button>
+    <h3 id="tt-title"></h3>
+    <div id="tt-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATABASE TAGLIE ──────────────────────────────────────────────────────────
+// Struttura pensata per aggiungere brand-specific in futuro:
+// ogni categoria ha una sezione "generic" (tabelle standard internazionali)
+// e una sezione "brands" (vuota per ora, pronta per brand specifici)
+//
+// Per aggiungere un brand in futuro:
+//   SIZES.tshirt.brands["Zara"] = { M: { chest: [94,100], ... }, ... }
+//
+const SIZES = {
+
+  tshirt: {
+    label: "T-shirt / Camicia",
+    gender: ["M","F","U"],
+    fields: {
+      M: [
+        { id:"chest",    label:"Circonferenza petto",  unit:"cm", required:true,  tooltip:"chest_m" },
+        { id:"waist",    label:"Circonferenza vita",   unit:"cm", required:false, tooltip:"waist" },
+        { id:"shoulder", label:"Larghezza spalle",     unit:"cm", required:false, tooltip:"shoulder" },
+        { id:"height",   label:"Altezza",              unit:"cm", required:false, tooltip:"height" },
+      ],
+      F: [
+        { id:"chest",    label:"Circonferenza petto",  unit:"cm", required:true,  tooltip:"chest_f" },
+        { id:"waist",    label:"Circonferenza vita",   unit:"cm", required:false, tooltip:"waist" },
+        { id:"hips",     label:"Circonferenza fianchi",unit:"cm", required:false, tooltip:"hips" },
+        { id:"height",   label:"Altezza",              unit:"cm", required:false, tooltip:"height" },
+      ],
+      U: [
+        { id:"chest",    label:"Circonferenza petto",  unit:"cm", required:true,  tooltip:"chest_m" },
+        { id:"height",   label:"Altezza",              unit:"cm", required:false, tooltip:"height" },
+      ],
+    },
+    generic: {
+      M: [
+        { s:"XS",  eu:"44", chest:[80,88],  waist:[66,72] },
+        { s:"S",   eu:"46", chest:[88,96],  waist:[72,80] },
+        { s:"M",   eu:"48", chest:[96,104], waist:[80,88] },
+        { s:"L",   eu:"50", chest:[104,112],waist:[88,96] },
+        { s:"XL",  eu:"52", chest:[112,120],waist:[96,104]},
+        { s:"XXL", eu:"54", chest:[120,130],waist:[104,116]},
+        { s:"3XL", eu:"56", chest:[130,999],waist:[116,999]},
+      ],
+      F: [
+        { s:"XXS", eu:"32", chest:[74,80],  waist:[58,64],  hips:[82,88]  },
+        { s:"XS",  eu:"34", chest:[80,84],  waist:[64,68],  hips:[88,92]  },
+        { s:"S",   eu:"36", chest:[84,88],  waist:[68,72],  hips:[92,96]  },
+        { s:"M",   eu:"38", chest:[88,92],  waist:[72,76],  hips:[96,100] },
+        { s:"L",   eu:"40", chest:[92,96],  waist:[76,80],  hips:[100,104]},
+        { s:"XL",  eu:"42", chest:[96,102], waist:[80,86],  hips:[104,110]},
+        { s:"XXL", eu:"44", chest:[102,110],waist:[86,94],  hips:[110,118]},
+        { s:"3XL", eu:"46", chest:[110,999],waist:[94,999], hips:[118,999]},
+      ],
+      U: [
+        { s:"XS",  eu:"44", chest:[80,88]  },
+        { s:"S",   eu:"46", chest:[88,96]  },
+        { s:"M",   eu:"48", chest:[96,104] },
+        { s:"L",   eu:"50", chest:[104,112]},
+        { s:"XL",  eu:"52", chest:[112,120]},
+        { s:"XXL", eu:"54", chest:[120,999]},
+      ],
+    },
+    brands: {},
+    equivFn(match, gender) {
+      const fr = { M: v => String(parseInt(v.eu)+2), F: v => v.eu, U: v => String(parseInt(v.eu)+2) };
+      const uk = { M: v => String(parseInt(v.eu)-26), F: v => String(parseInt(v.eu)-24), U: v => String(parseInt(v.eu)-26) };
+      return [
+        { system:"IT / EU", val: match.eu },
+        { system:"UK / US", val: match.s },
+        { system:"FR", val: fr[gender](match) },
+      ];
+    }
+  },
+
+  pants: {
+    label: "Pantaloni / Jeans",
+    gender: ["M","F","K"],
+    fields: {
+      M: [
+        { id:"waist",  label:"Circonferenza vita",    unit:"cm", required:true,  tooltip:"waist_pants" },
+        { id:"hips",   label:"Circonferenza fianchi", unit:"cm", required:false, tooltip:"hips" },
+        { id:"inseam", label:"Cavallo interno (costura interna)", unit:"cm", required:false, tooltip:"inseam" },
+        { id:"thigh",  label:"Circonferenza coscia",  unit:"cm", required:false, tooltip:"thigh" },
+      ],
+      F: [
+        { id:"waist",  label:"Circonferenza vita",    unit:"cm", required:true,  tooltip:"waist_pants" },
+        { id:"hips",   label:"Circonferenza fianchi", unit:"cm", required:false, tooltip:"hips" },
+        { id:"inseam", label:"Cavallo interno",       unit:"cm", required:false, tooltip:"inseam" },
+      ],
+      K: [
+        { id:"height", label:"Altezza del bambino",   unit:"cm", required:true,  tooltip:"height" },
+        { id:"waist",  label:"Circonferenza vita",    unit:"cm", required:false, tooltip:"waist" },
+      ],
+    },
+    generic: {
+      M: [
+        { s:"28", eu:"S",   waist:[68,74],  hips:[88,94]  },
+        { s:"30", eu:"M",   waist:[74,80],  hips:[94,100] },
+        { s:"32", eu:"M/L", waist:[80,86],  hips:[100,106]},
+        { s:"34", eu:"L",   waist:[86,92],  hips:[106,112]},
+        { s:"36", eu:"XL",  waist:[92,98],  hips:[112,118]},
+        { s:"38", eu:"XXL", waist:[98,106], hips:[118,126]},
+        { s:"40", eu:"3XL", waist:[106,999],hips:[126,999]},
+      ],
+      F: [
+        { s:"34", eu:"XS",  waist:[60,64],  hips:[86,90]  },
+        { s:"36", eu:"XS/S",waist:[64,68],  hips:[90,94]  },
+        { s:"38", eu:"S",   waist:[68,72],  hips:[94,98]  },
+        { s:"40", eu:"M",   waist:[72,76],  hips:[98,102] },
+        { s:"42", eu:"M/L", waist:[76,80],  hips:[102,106]},
+        { s:"44", eu:"L",   waist:[80,86],  hips:[106,112]},
+        { s:"46", eu:"XL",  waist:[86,94],  hips:[112,120]},
+        { s:"48", eu:"XXL", waist:[94,999], hips:[120,999]},
+      ],
+      K: [
+        { s:"2A",  eu:"92",  height:[86,98]   },
+        { s:"3A",  eu:"98",  height:[98,104]  },
+        { s:"4A",  eu:"104", height:[104,110] },
+        { s:"5A",  eu:"110", height:[110,116] },
+        { s:"6A",  eu:"116", height:[116,122] },
+        { s:"8A",  eu:"128", height:[122,134] },
+        { s:"10A", eu:"140", height:[134,146] },
+        { s:"12A", eu:"152", height:[146,158] },
+        { s:"14A", eu:"164", height:[158,999] },
+      ],
+    },
+    brands: {},
+    equivFn(match, gender) {
+      if (gender === "K") return [
+        { system:"EU / IT", val: match.eu },
+        { system:"Età aprox", val: match.s },
+      ];
+      const inchW = match.s;
+      return [
+        { system:"EU", val: match.eu },
+        { system:"US (W)", val: `W${inchW}` },
+        { system:"UK", val: `W${inchW}` },
+        { system:"FR", val: String(parseInt(match.s)+16) },
+      ];
+    }
+  },
+
+  shoes: {
+    label: "Scarpe",
+    gender: ["M","F","K"],
+    fields: {
+      M: [
+        { id:"foot",  label:"Lunghezza piede", unit:"cm", required:true,  tooltip:"foot" },
+        { id:"width", label:"Larghezza piede", unit:"cm", required:false, tooltip:"foot_width" },
+      ],
+      F: [
+        { id:"foot",  label:"Lunghezza piede", unit:"cm", required:true,  tooltip:"foot" },
+        { id:"width", label:"Larghezza piede", unit:"cm", required:false, tooltip:"foot_width" },
+      ],
+      K: [
+        { id:"foot",  label:"Lunghezza piede", unit:"cm", required:true,  tooltip:"foot" },
+      ],
+    },
+    generic: {
+      M: [
+        { eu:"38",   uk:"5",    us:"6",   cm:24.0 },
+        { eu:"38.5", uk:"5.5",  us:"6.5", cm:24.3 },
+        { eu:"39",   uk:"6",    us:"7",   cm:24.7 },
+        { eu:"40",   uk:"6.5",  us:"7.5", cm:25.0 },
+        { eu:"40.5", uk:"7",    us:"8",   cm:25.4 },
+        { eu:"41",   uk:"7.5",  us:"8.5", cm:25.7 },
+        { eu:"42",   uk:"8",    us:"9",   cm:26.0 },
+        { eu:"42.5", uk:"8.5",  us:"9.5", cm:26.7 },
+        { eu:"43",   uk:"9",    us:"10",  cm:27.0 },
+        { eu:"44",   uk:"9.5",  us:"10.5",cm:27.3 },
+        { eu:"44.5", uk:"10",   us:"11",  cm:27.7 },
+        { eu:"45",   uk:"10.5", us:"11.5",cm:28.0 },
+        { eu:"46",   uk:"11",   us:"12",  cm:28.7 },
+        { eu:"47",   uk:"12",   us:"13",  cm:29.3 },
+        { eu:"48",   uk:"13",   us:"14",  cm:30.0 },
+      ],
+      F: [
+        { eu:"34",   uk:"1.5",  us:"4",   cm:21.5 },
+        { eu:"35",   uk:"2.5",  us:"5",   cm:22.0 },
+        { eu:"35.5", uk:"3",    us:"5.5", cm:22.5 },
+        { eu:"36",   uk:"3.5",  us:"6",   cm:23.0 },
+        { eu:"37",   uk:"4",    us:"6.5", cm:23.5 },
+        { eu:"37.5", uk:"4.5",  us:"7",   cm:24.0 },
+        { eu:"38",   uk:"5",    us:"7.5", cm:24.5 },
+        { eu:"38.5", uk:"5.5",  us:"8",   cm:25.0 },
+        { eu:"39",   uk:"6",    us:"8.5", cm:25.5 },
+        { eu:"40",   uk:"6.5",  us:"9",   cm:26.0 },
+        { eu:"41",   uk:"7.5",  us:"10",  cm:26.5 },
+        { eu:"42",   uk:"8",    us:"10.5",cm:27.0 },
+      ],
+      K: [
+        { eu:"18", cm:11.0 }, { eu:"19", cm:11.7 }, { eu:"20", cm:12.3 },
+        { eu:"21", cm:13.0 }, { eu:"22", cm:13.7 }, { eu:"23", cm:14.3 },
+        { eu:"24", cm:15.0 }, { eu:"25", cm:15.7 }, { eu:"26", cm:16.3 },
+        { eu:"27", cm:17.0 }, { eu:"28", cm:17.7 }, { eu:"29", cm:18.3 },
+        { eu:"30", cm:19.0 }, { eu:"31", cm:19.7 }, { eu:"32", cm:20.3 },
+        { eu:"33", cm:21.0 }, { eu:"34", cm:21.7 }, { eu:"35", cm:22.3 },
+      ],
+    },
+    brands: {},
+    equivFn(match, gender) {
+      if (gender === "K") return [
+        { system:"EU", val: match.eu },
+        { system:"CM", val: match.cm },
+      ];
+      return [
+        { system:"EU", val: match.eu },
+        { system:"UK", val: match.uk },
+        { system:"US", val: match.us },
+        { system:"CM (JP)", val: match.cm },
+      ];
+    }
+  },
+
+  dress: {
+    label: "Abito / Vestito",
+    gender: ["F"],
+    fields: {
+      F: [
+        { id:"chest",  label:"Circonferenza petto",   unit:"cm", required:true,  tooltip:"chest_f" },
+        { id:"waist",  label:"Circonferenza vita",    unit:"cm", required:true,  tooltip:"waist" },
+        { id:"hips",   label:"Circonferenza fianchi", unit:"cm", required:false, tooltip:"hips" },
+        { id:"height", label:"Altezza",               unit:"cm", required:false, tooltip:"height" },
+      ],
+    },
+    generic: {
+      F: [
+        { s:"XXS", eu:"32", chest:[74,80],  waist:[58,62],  hips:[82,86]  },
+        { s:"XS",  eu:"34", chest:[80,84],  waist:[62,66],  hips:[86,90]  },
+        { s:"S",   eu:"36", chest:[84,88],  waist:[66,70],  hips:[90,94]  },
+        { s:"M",   eu:"38", chest:[88,92],  waist:[70,74],  hips:[94,98]  },
+        { s:"L",   eu:"40", chest:[92,96],  waist:[74,78],  hips:[98,102] },
+        { s:"XL",  eu:"42", chest:[96,102], waist:[78,84],  hips:[102,108]},
+        { s:"XXL", eu:"44", chest:[102,110],waist:[84,92],  hips:[108,116]},
+        { s:"3XL", eu:"46", chest:[110,999],waist:[92,999], hips:[116,999]},
+      ],
+    },
+    brands: {},
+    equivFn(match) {
+      return [
+        { system:"IT / EU", val: match.eu },
+        { system:"FR", val: String(parseInt(match.eu)+2) },
+        { system:"UK", val: String(parseInt(match.eu)-24) },
+        { system:"US", val: String(parseInt(match.eu)-26) },
+      ];
+    }
+  },
+
+  jacket: {
+    label: "Giacca / Cappotto",
+    gender: ["M","F"],
+    fields: {
+      M: [
+        { id:"chest",    label:"Circonferenza petto",  unit:"cm", required:true,  tooltip:"chest_m" },
+        { id:"shoulder", label:"Larghezza spalle",     unit:"cm", required:false, tooltip:"shoulder" },
+        { id:"waist",    label:"Circonferenza vita",   unit:"cm", required:false, tooltip:"waist" },
+        { id:"height",   label:"Altezza",              unit:"cm", required:false, tooltip:"height" },
+      ],
+      F: [
+        { id:"chest",    label:"Circonferenza petto",  unit:"cm", required:true,  tooltip:"chest_f" },
+        { id:"waist",    label:"Circonferenza vita",   unit:"cm", required:false, tooltip:"waist" },
+        { id:"shoulder", label:"Larghezza spalle",     unit:"cm", required:false, tooltip:"shoulder" },
+        { id:"height",   label:"Altezza",              unit:"cm", required:false, tooltip:"height" },
+      ],
+    },
+    generic: {
+      M: [
+        { s:"XS",  eu:"44", chest:[82,88],  waist:[70,76]  },
+        { s:"S",   eu:"46", chest:[88,94],  waist:[76,82]  },
+        { s:"M",   eu:"48", chest:[94,100], waist:[82,88]  },
+        { s:"L",   eu:"50", chest:[100,106],waist:[88,94]  },
+        { s:"XL",  eu:"52", chest:[106,112],waist:[94,100] },
+        { s:"XXL", eu:"54", chest:[112,120],waist:[100,108]},
+        { s:"3XL", eu:"56", chest:[120,999],waist:[108,999]},
+      ],
+      F: [
+        { s:"XS",  eu:"36", chest:[80,84],  waist:[64,68]  },
+        { s:"S",   eu:"38", chest:[84,88],  waist:[68,72]  },
+        { s:"M",   eu:"40", chest:[88,92],  waist:[72,76]  },
+        { s:"L",   eu:"42", chest:[92,96],  waist:[76,80]  },
+        { s:"XL",  eu:"44", chest:[96,102], waist:[80,86]  },
+        { s:"XXL", eu:"46", chest:[102,110],waist:[86,94]  },
+        { s:"3XL", eu:"48", chest:[110,999],waist:[94,999] },
+      ],
+    },
+    brands: {},
+    equivFn(match) {
+      return [
+        { system:"IT / EU", val: match.eu },
+        { system:"UK / US", val: match.s },
+        { system:"FR", val: String(parseInt(match.eu)+2) },
+      ];
+    }
+  },
+
+  swimwear: {
+    label: "Costume da bagno",
+    gender: ["M","F"],
+    fields: {
+      M: [
+        { id:"waist", label:"Circonferenza vita", unit:"cm", required:true,  tooltip:"waist_pants" },
+        { id:"hips",  label:"Circonferenza fianchi", unit:"cm", required:false, tooltip:"hips" },
+      ],
+      F: [
+        { id:"chest", label:"Circonferenza petto",   unit:"cm", required:true,  tooltip:"chest_f" },
+        { id:"waist", label:"Circonferenza vita",    unit:"cm", required:false, tooltip:"waist" },
+        { id:"hips",  label:"Circonferenza fianchi", unit:"cm", required:false, tooltip:"hips" },
+      ],
+    },
+    generic: {
+      M: [
+        { s:"XS",  eu:"2",  waist:[64,72]  },
+        { s:"S",   eu:"3",  waist:[72,80]  },
+        { s:"M",   eu:"4",  waist:[80,88]  },
+        { s:"L",   eu:"5",  waist:[88,96]  },
+        { s:"XL",  eu:"6",  waist:[96,104] },
+        { s:"XXL", eu:"7",  waist:[104,999]},
+      ],
+      F: [
+        { s:"XXS", eu:"32", chest:[74,80]  },
+        { s:"XS",  eu:"34", chest:[80,84]  },
+        { s:"S",   eu:"36", chest:[84,88]  },
+        { s:"M",   eu:"38", chest:[88,92]  },
+        { s:"L",   eu:"40", chest:[92,96]  },
+        { s:"XL",  eu:"42", chest:[96,102] },
+        { s:"XXL", eu:"44", chest:[102,999]},
+      ],
+    },
+    brands: {},
+    equivFn(match) {
+      return [
+        { system:"IT / EU", val: match.eu },
+        { system:"UK / US", val: match.s },
+      ];
+    }
+  },
+
+  ring: {
+    label: "Anello",
+    gender: ["M","F","U"],
+    fields: {
+      M: [ { id:"diameter", label:"Diametro interno dito", unit:"mm", required:false, tooltip:"ring_dia" },
+           { id:"circumference", label:"Circonferenza dito", unit:"mm", required:false, tooltip:"ring_circ" } ],
+      F: [ { id:"diameter", label:"Diametro interno dito", unit:"mm", required:false, tooltip:"ring_dia" },
+           { id:"circumference", label:"Circonferenza dito", unit:"mm", required:false, tooltip:"ring_circ" } ],
+      U: [ { id:"diameter", label:"Diametro interno dito", unit:"mm", required:false, tooltip:"ring_dia" },
+           { id:"circumference", label:"Circonferenza dito", unit:"mm", required:false, tooltip:"ring_circ" } ],
+    },
+    generic: {
+      M: [
+        { eu:"48", us:"4.5",  uk:"I",  diam:15.3 },
+        { eu:"49", us:"5",    uk:"J",  diam:15.6 },
+        { eu:"50", us:"5.5",  uk:"K",  diam:15.9 },
+        { eu:"51", us:"6",    uk:"L",  diam:16.2 },
+        { eu:"52", us:"6.5",  uk:"M",  diam:16.6 },
+        { eu:"53", us:"7",    uk:"N",  diam:16.9 },
+        { eu:"54", us:"7.5",  uk:"N½", diam:17.2 },
+        { eu:"55", us:"8",    uk:"O",  diam:17.5 },
+        { eu:"56", us:"8.5",  uk:"P",  diam:17.8 },
+        { eu:"57", us:"9",    uk:"Q",  diam:18.2 },
+        { eu:"58", us:"9.5",  uk:"R",  diam:18.5 },
+        { eu:"59", us:"10",   uk:"S",  diam:18.8 },
+        { eu:"60", us:"10.5", uk:"T",  diam:19.1 },
+        { eu:"62", us:"11",   uk:"U",  diam:19.7 },
+        { eu:"64", us:"12",   uk:"W",  diam:20.4 },
+        { eu:"66", us:"13",   uk:"Y",  diam:21.0 },
+      ],
+      F: null,
+      U: null,
+    },
+    brands: {},
+    equivFn(match) {
+      return [
+        { system:"IT / EU", val: match.eu },
+        { system:"US", val: match.us },
+        { system:"UK", val: match.uk },
+        { system:"Diam. (mm)", val: match.diam },
+      ];
+    }
+  },
+
+  hat: {
+    label: "Cappello",
+    gender: ["M","F","U"],
+    fields: {
+      M: [ { id:"head", label:"Circonferenza testa", unit:"cm", required:true, tooltip:"head" } ],
+      F: [ { id:"head", label:"Circonferenza testa", unit:"cm", required:true, tooltip:"head" } ],
+      U: [ { id:"head", label:"Circonferenza testa", unit:"cm", required:true, tooltip:"head" } ],
+    },
+    generic: {
+      M: [
+        { s:"XS",  eu:"53", head:[52,54]  },
+        { s:"S",   eu:"55", head:[54,56]  },
+        { s:"M",   eu:"57", head:[56,58]  },
+        { s:"L",   eu:"59", head:[58,60]  },
+        { s:"XL",  eu:"61", head:[60,62]  },
+        { s:"XXL", eu:"63", head:[62,999] },
+      ],
+      F: null,
+      U: null,
+    },
+    brands: {},
+    equivFn(match) {
+      return [
+        { system:"IT / EU", val: match.eu },
+        { system:"UK / US", val: match.s },
+      ];
+    }
+  },
+
+  gloves: {
+    label: "Guanti",
+    gender: ["M","F","U"],
+    fields: {
+      M: [ { id:"hand", label:"Circonferenza mano", unit:"cm", required:true, tooltip:"hand" } ],
+      F: [ { id:"hand", label:"Circonferenza mano", unit:"cm", required:true, tooltip:"hand" } ],
+      U: [ { id:"hand", label:"Circonferenza mano", unit:"cm", required:true, tooltip:"hand" } ],
+    },
+    generic: {
+      M: [
+        { s:"XS", eu:"6",  hand:[17,18] },
+        { s:"S",  eu:"7",  hand:[18,20] },
+        { s:"M",  eu:"8",  hand:[20,22] },
+        { s:"L",  eu:"9",  hand:[22,24] },
+        { s:"XL", eu:"10", hand:[24,26] },
+        { s:"XXL",eu:"11", hand:[26,999]},
+      ],
+      F: null,
+      U: null,
+    },
+    brands: {},
+    equivFn(match) {
+      return [
+        { system:"IT / EU", val: match.eu },
+        { system:"UK / US", val: match.s },
+      ];
+    }
+  },
+
+  bra: {
+    label: "Reggiseno",
+    gender: ["F"],
+    fields: {
+      F: [
+        { id:"underbust", label:"Sotto il seno (torace)", unit:"cm", required:true,  tooltip:"underbust" },
+        { id:"bust",      label:"Punto più ampio del seno", unit:"cm", required:true, tooltip:"bust" },
+      ],
+    },
+    generic: {
+      F: [
+        { band:60,  cupA:78,  cupB:80,  cupC:82,  cupD:84  },
+        { band:65,  cupA:83,  cupB:85,  cupC:87,  cupD:89  },
+        { band:70,  cupA:88,  cupB:90,  cupC:92,  cupD:94  },
+        { band:75,  cupA:93,  cupB:95,  cupC:97,  cupD:99  },
+        { band:80,  cupA:98,  cupB:100, cupC:102, cupD:104 },
+        { band:85,  cupA:103, cupB:105, cupC:107, cupD:109 },
+        { band:90,  cupA:108, cupB:110, cupC:112, cupD:114 },
+        { band:95,  cupA:113, cupB:115, cupC:117, cupD:119 },
+        { band:100, cupA:118, cupB:120, cupC:122, cupD:124 },
+      ],
+    },
+    brands: {},
+    equivFn(match, gender, raw) { return [
+      { system:"Taglia", val: raw._braResult },
+    ]; }
+  },
+
+};
+
+// Tabella brand (pronta per essere espansa)
+// Per aggiungere brand: BRAND_DB["Nike"] = { category: "sport", sizes: { tshirt: { M: [...] } } }
+const BRAND_DB = {
+  // Esempi di struttura (attualmente vuoti - usano tabelle generiche)
+  "Zara":        { category:"fashion",  sizes:{} },
+  "H&M":         { category:"fashion",  sizes:{} },
+  "Mango":       { category:"fashion",  sizes:{} },
+  "Pull&Bear":   { category:"fashion",  sizes:{} },
+  "Bershka":     { category:"fashion",  sizes:{} },
+  "Massimo Dutti":{ category:"fashion", sizes:{} },
+  "Stradivarius":{ category:"fashion",  sizes:{} },
+  "OVS":         { category:"fashion",  sizes:{} },
+  "Calzedonia":  { category:"fashion",  sizes:{} },
+  "Liu Jo":      { category:"luxury",   sizes:{} },
+  "Gucci":       { category:"luxury",   sizes:{} },
+  "Prada":       { category:"luxury",   sizes:{} },
+  "Armani":      { category:"luxury",   sizes:{} },
+  "Valentino":   { category:"luxury",   sizes:{} },
+  "Versace":     { category:"luxury",   sizes:{} },
+  "Burberry":    { category:"luxury",   sizes:{} },
+  "Boss":        { category:"luxury",   sizes:{} },
+  "Max Mara":    { category:"luxury",   sizes:{} },
+  "Marni":       { category:"luxury",   sizes:{} },
+  "Stone Island":{ category:"luxury",   sizes:{} },
+  "CP Company":  { category:"luxury",   sizes:{} },
+  "Levi's":      { category:"casual",   sizes:{} },
+  "Wrangler":    { category:"casual",   sizes:{} },
+  "Lee":         { category:"casual",   sizes:{} },
+  "Diesel":      { category:"casual",   sizes:{} },
+  "Tommy Hilfiger":{ category:"casual", sizes:{} },
+  "Calvin Klein":{ category:"casual",   sizes:{} },
+  "Ralph Lauren":{ category:"casual",   sizes:{} },
+  "Lacoste":     { category:"casual",   sizes:{} },
+  "Gant":        { category:"casual",   sizes:{} },
+  "Nike":        { category:"sport",    sizes:{} },
+  "Adidas":      { category:"sport",    sizes:{} },
+  "Puma":        { category:"sport",    sizes:{} },
+  "Under Armour":{ category:"sport",    sizes:{} },
+  "New Balance": { category:"sport",    sizes:{} },
+  "Asics":       { category:"sport",    sizes:{} },
+  "Reebok":      { category:"sport",    sizes:{} },
+  "Salomon":     { category:"sport",    sizes:{} },
+  "The North Face":{ category:"sport",  sizes:{} },
+  "Patagonia":   { category:"sport",    sizes:{} },
+  "Columbia":    { category:"sport",    sizes:{} },
+  "Arc'teryx":   { category:"sport",    sizes:{} },
+  "Napapijri":   { category:"sport",    sizes:{} },
+  "Decathlon":   { category:"sport",    sizes:{} },
+  "Fila":        { category:"sport",    sizes:{} },
+  "Ellesse":     { category:"sport",    sizes:{} },
+  "Kappa":       { category:"sport",    sizes:{} },
+};
+
+// ─── TOOLTIP CONTENUTI ────────────────────────────────────────────────────────
+const TOOLTIPS = {
+  chest_m: {
+    title: "Circonferenza petto",
+    desc: "Misura la parte più larga del torace passando sotto le ascelle, tenendo il metro parallelo al suolo.",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="50" rx="22" ry="26" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M78 74 C60 82 44 96 40 116 L40 180 L160 180 L160 116 C156 96 140 82 122 74" stroke="currentColor" stroke-width="1.5" fill="none"/>
+      <path d="M40 116 L20 108 M160 116 L180 108" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="32" y1="104" x2="168" y2="104" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="32" cy="104" r="3" fill="#E05050"/>
+      <circle cx="168" cy="104" r="3" fill="#E05050"/>
+      <text x="100" y="100" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">petto</text>
+    </svg>`
+  },
+  chest_f: {
+    title: "Circonferenza petto",
+    desc: "Misura il punto più ampio del seno, tenendo il metro orizzontale e non troppo stretto.",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="48" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 70 C64 80 50 92 46 112 L46 185 L154 185 L154 112 C150 92 136 80 120 70" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M68 106 Q80 118 100 118 Q120 118 132 106" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="36" y1="108" x2="164" y2="108" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="36" cy="108" r="3" fill="#E05050"/>
+      <circle cx="164" cy="108" r="3" fill="#E05050"/>
+      <text x="100" y="104" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">petto</text>
+    </svg>`
+  },
+  waist: {
+    title: "Circonferenza vita",
+    desc: "Misura il punto più stretto del tronco, solitamente 2-3 cm sopra l'ombelico. Non stringere il metro.",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="48" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 70 C64 80 50 92 46 112 L44 140 C44 148 56 154 100 154 C144 154 156 148 156 140 L154 112 C150 92 136 80 120 70" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="38" y1="138" x2="162" y2="138" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="38" cy="138" r="3" fill="#E05050"/>
+      <circle cx="162" cy="138" r="3" fill="#E05050"/>
+      <text x="100" y="134" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">vita</text>
+    </svg>`
+  },
+  waist_pants: {
+    title: "Circonferenza vita (pantaloni)",
+    desc: "Per i pantaloni, misura dove vuoi che la cintura si appoggi — solitamente 2-3 cm sotto l'ombelico. È la misura W nei jeans americani.",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="48" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 70 C64 80 50 92 46 112 L44 140 C44 148 56 158 100 160 C144 158 156 148 156 140 L154 112 C150 92 136 80 120 70" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M44 158 L36 230 M156 158 L164 230" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="38" y1="152" x2="162" y2="152" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="38" cy="152" r="3" fill="#E05050"/>
+      <circle cx="162" cy="152" r="3" fill="#E05050"/>
+      <text x="100" y="148" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">vita (pantaloni)</text>
+    </svg>`
+  },
+  hips: {
+    title: "Circonferenza fianchi",
+    desc: "Misura la parte più larga dei fianchi/glutei, tenendo il metro parallelo al suolo. Di solito 18-22 cm sotto la vita.",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="48" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 70 C64 80 50 92 46 112 L42 148 C40 164 46 180 60 188 L80 196 L80 240 M120 70 C136 80 150 92 154 112 L158 148 C160 164 154 180 140 188 L120 196 L120 240" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="30" y1="184" x2="170" y2="184" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="30" cy="184" r="3" fill="#E05050"/>
+      <circle cx="170" cy="184" r="3" fill="#E05050"/>
+      <text x="100" y="180" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">fianchi</text>
+    </svg>`
+  },
+  shoulder: {
+    title: "Larghezza spalle",
+    desc: "Misura da un'estremità della spalla all'altra passando per la schiena, sulla cucitura delle spalle.",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="48" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 70 C64 80 44 90 40 110 M120 70 C136 80 156 90 160 110" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="40" y1="92" x2="160" y2="92" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="40" cy="92" r="3" fill="#E05050"/>
+      <circle cx="160" cy="92" r="3" fill="#E05050"/>
+      <text x="100" y="88" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">spalle</text>
+    </svg>`
+  },
+  height: {
+    title: "Altezza",
+    desc: "Stai in piedi senza scarpe, con la schiena dritta contro una parete. Misura dall'apice della testa al suolo.",
+    svg: `<svg viewBox="0 0 200 280" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="36" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 58 C64 68 50 80 46 100 L44 138 C44 148 56 158 100 160 C144 158 156 148 156 138 L154 100 C150 80 136 68 120 58" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M44 158 L36 240 M156 158 L164 240" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M36 240 L80 240 M120 240 L164 240" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="18" y1="12" x2="18" y2="252" stroke="#E05050" stroke-width="2"/>
+      <line x1="12" y1="12" x2="24" y2="12" stroke="#E05050" stroke-width="2"/>
+      <line x1="12" y1="252" x2="24" y2="252" stroke="#E05050" stroke-width="2"/>
+      <text x="28" y="136" fill="#E05050" font-size="10" font-weight="600">altezza</text>
+    </svg>`
+  },
+  inseam: {
+    title: "Cavallo interno",
+    desc: "La misura interna della gamba, dall'inguine al pavimento. Corrisponde alla misura L nei jeans americani (leg length).",
+    svg: `<svg viewBox="0 0 200 280" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="36" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 58 C64 68 52 82 48 102 L44 148 C42 162 50 174 68 180 L80 184 L80 260 M120 58 C136 68 148 82 152 102 L156 148 C158 162 150 174 132 180 L120 184 L120 260" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="182" y1="184" x2="182" y2="260" stroke="#E05050" stroke-width="2"/>
+      <line x1="176" y1="184" x2="188" y2="184" stroke="#E05050" stroke-width="2"/>
+      <line x1="176" y1="260" x2="188" y2="260" stroke="#E05050" stroke-width="2"/>
+      <text x="165" y="226" fill="#E05050" font-size="9" font-weight="600">cavallo</text>
+    </svg>`
+  },
+  thigh: {
+    title: "Circonferenza coscia",
+    desc: "Misura il punto più largo della coscia, in alto vicino all'inguine.",
+    svg: `<svg viewBox="0 0 200 280" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M68 100 C54 110 46 128 44 150 L42 200 L80 200 L82 150 C82 128 80 112 80 100 Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+      <line x1="34" y1="118" x2="90" y2="118" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="34" cy="118" r="3" fill="#E05050"/>
+      <circle cx="90" cy="118" r="3" fill="#E05050"/>
+      <text x="62" y="112" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">coscia</text>
+    </svg>`
+  },
+  foot: {
+    title: "Lunghezza piede",
+    desc: "Appoggia il piede su un foglio e traccia il profilo. Misura dal tallone alla punta più lunga. Per massima precisione, misura a fine giornata quando il piede è leggermente più largo.",
+    svg: `<svg viewBox="0 0 200 160" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 120 C40 120 38 80 44 60 C50 40 62 30 72 28 C82 26 90 32 90 40 C90 48 88 52 92 54 C96 56 100 52 102 46 C104 40 106 34 114 32 C122 30 128 40 124 50 C120 60 114 66 116 74 C118 82 126 84 128 92 C130 100 126 110 120 118 C114 126 60 132 40 120 Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+      <line x1="28" y1="122" x2="28" y2="28" stroke="#E05050" stroke-width="2"/>
+      <line x1="22" y1="122" x2="34" y2="122" stroke="#E05050" stroke-width="2"/>
+      <line x1="22" y1="28" x2="34" y2="28" stroke="#E05050" stroke-width="2"/>
+      <text x="50" y="80" fill="#E05050" font-size="10" font-weight="600">lunghezza</text>
+    </svg>`
+  },
+  foot_width: {
+    title: "Larghezza piede",
+    desc: "Misura il punto più largo del piede, solitamente all'altezza dell'alluce. Utile per piedi larghi o stretti.",
+    svg: `<svg viewBox="0 0 200 160" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 120 C40 120 38 80 44 60 C50 40 62 30 72 28 C82 26 90 32 90 40 C90 48 88 52 92 54 C96 56 100 52 102 46 C104 40 106 34 114 32 C122 30 128 40 124 50 C120 60 114 66 116 74 C118 82 126 84 128 92 C130 100 126 110 120 118 C114 126 60 132 40 120 Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+      <line x1="42" y1="78" x2="126" y2="78" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="42" cy="78" r="3" fill="#E05050"/>
+      <circle cx="126" cy="78" r="3" fill="#E05050"/>
+      <text x="84" y="72" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">larghezza</text>
+    </svg>`
+  },
+  ring_dia: {
+    title: "Diametro del dito",
+    desc: "Avvolgi un pezzo di carta intorno al dito, segna dove si sovrappone e misura la lunghezza: questa è la circonferenza. Dividi per π (3.14) per il diametro.",
+    svg: `<svg viewBox="0 0 200 160" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="80" r="40" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="100" cy="80" r="24" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="76" y1="80" x2="124" y2="80" stroke="#E05050" stroke-width="2"/>
+      <circle cx="76" cy="80" r="3" fill="#E05050"/>
+      <circle cx="124" cy="80" r="3" fill="#E05050"/>
+      <text x="100" y="76" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">⌀ diametro</text>
+    </svg>`
+  },
+  ring_circ: {
+    title: "Circonferenza del dito",
+    desc: "Avvolgi un nastro morbido o un pezzo di carta intorno al dito nel punto dove indosserai l'anello. Segna dove si chiude il cerchio e misura.",
+    svg: `<svg viewBox="0 0 200 160" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="80" r="36" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="100" cy="80" r="22" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M100 44 A36 36 0 1 1 99.9 44" stroke="#E05050" stroke-width="2" fill="none" stroke-dasharray="6 3"/>
+      <text x="100" y="84" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">circonferenza</text>
+    </svg>`
+  },
+  head: {
+    title: "Circonferenza testa",
+    desc: "Misura attorno alla testa, 1-2 cm sopra le sopracciglia e sopra le orecchie, nel punto più largo.",
+    svg: `<svg viewBox="0 0 200 180" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="80" rx="56" ry="64" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="30" y1="76" x2="170" y2="76" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="30" cy="76" r="3" fill="#E05050"/>
+      <circle cx="170" cy="76" r="3" fill="#E05050"/>
+      <text x="100" y="70" text-anchor="middle" fill="#E05050" font-size="10" font-weight="600">circonferenza</text>
+    </svg>`
+  },
+  hand: {
+    title: "Circonferenza mano",
+    desc: "Misura attorno alla mano aperta nel punto più largo (nodi delle dita), escludendo il pollice.",
+    svg: `<svg viewBox="0 0 200 200" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M80 160 L80 80 C80 72 86 66 94 66 C102 66 108 72 108 80 L108 90 M108 90 L108 74 C108 66 114 60 122 60 C130 60 136 66 136 74 L136 90 M136 90 L136 78 C136 70 142 64 150 64 C158 64 164 70 164 78 L164 110 C164 136 148 158 128 166 L80 166" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 80 C80 72 74 66 66 68 C58 70 56 80 60 90 L72 120" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="56" y1="106" x2="168" y2="106" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="56" cy="106" r="3" fill="#E05050"/>
+      <circle cx="168" cy="106" r="3" fill="#E05050"/>
+      <text x="112" y="100" text-anchor="middle" fill="#E05050" font-size="9" font-weight="600">larghezza mano</text>
+    </svg>`
+  },
+  underbust: {
+    title: "Sotto il seno (torace)",
+    desc: "Misura il torace immediatamente sotto il seno. Tieni il metro parallelo al suolo e non stringere. Questa misura determina il numero della taglia (es. 70, 75, 80...).",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="48" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 70 C64 80 50 92 46 112 L46 185 L154 185 L154 112 C150 92 136 80 120 70" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M68 106 Q80 118 100 118 Q120 118 132 106" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="38" y1="126" x2="162" y2="126" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="38" cy="126" r="3" fill="#E05050"/>
+      <circle cx="162" cy="126" r="3" fill="#E05050"/>
+      <text x="100" y="122" text-anchor="middle" fill="#E05050" font-size="9" font-weight="600">sotto il seno</text>
+    </svg>`
+  },
+  bust: {
+    title: "Punto più ampio del seno",
+    desc: "Misura il punto più ampio del seno, tenendo il metro orizzontale. La differenza tra questa misura e quella del torace determina la coppa (A, B, C, D...).",
+    svg: `<svg viewBox="0 0 200 260" class="measure-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="48" rx="20" ry="24" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M80 70 C64 80 50 92 46 112 L46 185 L154 185 L154 112 C150 92 136 80 120 70" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M68 106 Q80 118 100 118 Q120 118 132 106" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="36" y1="108" x2="164" y2="108" stroke="#E05050" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="36" cy="108" r="3" fill="#E05050"/>
+      <circle cx="164" cy="108" r="3" fill="#E05050"/>
+      <text x="100" y="104" text-anchor="middle" fill="#E05050" font-size="9" font-weight="600">ampiezza seno</text>
+    </svg>`
+  },
+};
+
+// ─── STATO ───────────────────────────────────────────────────────────────────
+const GENDER_LABELS = { M:"Uomo", F:"Donna", K:"Bambino", U:"Unisex" };
+const FIT_LABELS = { slim:"Slim / aderente", regular:"Regular", loose:"Largo / oversize" };
+const FIT_OFFSET = { slim:-1, regular:0, loose:1 };
+
+let state = {
+  step: 1, // 1=category, 2=gender, 3=measures, 4=result
+  category: null,
+  gender: null,
+  fit: "regular",
+  brand: null,
+  values: {},
+  skipped: {},
+  profile: JSON.parse(localStorage.getItem("sf_profile") || "null"),
+  saveProfile: false,
+};
+
+// ─── CALCOLO ─────────────────────────────────────────────────────────────────
+function calcResult() {
+  const def = SIZES[state.category];
+  const gender = state.gender === "U" ? "M" : state.gender;
+  const table = (def.generic[gender] || def.generic["M"] || []);
+  const vals = state.values;
+
+  if (state.category === "bra") {
+    const ub = parseFloat(vals.underbust);
+    const b  = parseFloat(vals.bust);
+    if (isNaN(ub) || isNaN(b)) return null;
+    const band = [60,65,70,75,80,85,90,95,100].reduce((prev,curr) => Math.abs(curr-ub)<Math.abs(prev-ub)?curr:prev);
+    const row = table.find(r => r.band === band) || table[table.length-1];
+    const diff = b - ub;
+    let cup = "A";
+    if (diff < 12) cup = "AA";
+    else if (diff < 14) cup = "A";
+    else if (diff < 16) cup = "B";
+    else if (diff < 18) cup = "C";
+    else if (diff < 20) cup = "D";
+    else if (diff < 22) cup = "E";
+    else cup = "F+";
+    const braResult = `${band}${cup}`;
+    return {
+      primary: braResult,
+      range: null,
+      confidence: "high",
+      equivs: [{ system:"Taglia", val: braResult }],
+      notices: [],
+    };
+  }
+
+  if (state.category === "ring") {
+    let diam = parseFloat(vals.diameter);
+    const circ = parseFloat(vals.circumference);
+    if (isNaN(diam) && !isNaN(circ)) diam = circ / Math.PI;
+    if (isNaN(diam)) return null;
+    const match = table.reduce((prev,curr) =>
+      Math.abs(curr.diam - diam) < Math.abs(prev.diam - diam) ? curr : prev
+    );
+    return {
+      primary: `EU ${match.eu}`,
+      range: null,
+      confidence: "high",
+      equivs: def.equivFn(match),
+      notices: [],
+    };
+  }
+
+  if (state.category === "shoes") {
+    const foot = parseFloat(vals.foot);
+    if (isNaN(foot)) return null;
+    const match = table.reduce((prev,curr) =>
+      Math.abs(curr.cm - foot) < Math.abs(prev.cm - foot) ? curr : prev
+    );
+    const notices = [];
+    if (gender === "M" && parseFloat(match.eu) >= 48) notices.push({ type:"warn", text:"Taglie grandi: disponibilità limitata. Controlla il sito del brand." });
+    return {
+      primary: `EU ${match.eu}`,
+      range: null,
+      confidence: "high",
+      equivs: def.equivFn(match, gender),
+      notices,
+    };
+  }
+
+  if (state.category === "hat" || state.category === "gloves") {
+    const key = state.category === "hat" ? "head" : "hand";
+    const v = parseFloat(vals[key]);
+    if (isNaN(v)) return null;
+    const realTable = def.generic["M"]; // unisex
+    const match = realTable.find(r => v >= r.head?.[0]||r.hand?.[0] && v < r.head?.[1]||r.hand?.[1]) || realTable[realTable.length-1];
+    return {
+      primary: match.s,
+      range: null,
+      confidence: "high",
+      equivs: def.equivFn(match),
+      notices: [],
+    };
+  }
+
+  // Generic multi-measure calc
+  const fields = def.fields[gender] || def.fields["M"] || [];
+  const primaryField = fields[0];
+  const primaryVal = parseFloat(vals[primaryField?.id]);
+  if (!primaryField || isNaN(primaryVal)) return null;
+
+  // Find matches per each provided measure
+  const matches = [];
+  fields.forEach(f => {
+    if (state.skipped[f.id]) return;
+    const v = parseFloat(vals[f.id]);
+    if (isNaN(v)) return;
+    const match = table.find(r => {
+      const range = r[f.id];
+      return range && v >= range[0] && v < range[1];
+    });
+    if (match) matches.push({ field: f.id, match });
+  });
+
+  if (!matches.length) return null;
+
+  // Primary match
+  const primary = matches[0].match;
+  // Check for divergence
+  const allSizes = [...new Set(matches.map(m => m.match.s || m.match.eu))];
+  const divergent = allSizes.length > 1;
+
+  // Fit offset
+  const fitOff = FIT_OFFSET[state.fit] || 0;
+  const idx = table.indexOf(primary);
+  const adjusted = table[Math.max(0, Math.min(table.length-1, idx + fitOff))];
+
+  const confidence = divergent ? "mid" : (matches.length >= 2 ? "high" : "mid");
+  const notices = [];
+  if (divergent) {
+    notices.push({ type:"warn", text:`Misure differenti suggeriscono taglie diverse (${allSizes.join(", ")}). Ti mostriamo la più grande — considera capi con elastico o sartoria.` });
+  }
+  if (state.fit !== "regular") {
+    notices.push({ type:"info", text:`Aggiustamento per vestibilità ${FIT_LABELS[state.fit]?.toLowerCase()}.` });
+  }
+
+  const rangeSize = divergent ? allSizes.join(" – ") : null;
+
+  return {
+    primary: adjusted.s || `EU ${adjusted.eu}`,
+    range: rangeSize,
+    confidence,
+    equivs: def.equivFn(adjusted, gender, {}),
+    notices,
+  };
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+const GARMENT_ICONS = {
+  tshirt:"👕", pants:"👖", shoes:"👟", dress:"👗",
+  jacket:"🧥", swimwear:"🩱", ring:"💍", hat:"🧢", gloves:"🧤", bra:"👙"
+};
+const GARMENT_SUBS = {
+  tshirt:"Top, polo, camicia", pants:"Jeans, chino, tuta",
+  shoes:"Sneaker, stivali, sandali", dress:"Vestiti, gonna",
+  jacket:"Piumino, blazer, trench", swimwear:"Bikini, costume intero, boxer",
+  ring:"Anelli di ogni tipo", hat:"Beanie, berretto, fedora",
+  gloves:"Guanti caldi o sportivi", bra:"Reggiseno, bralette"
+};
+
+function render() {
+  const root = document.getElementById("app-root");
+  const totalSteps = 4;
+
+  let html = `<div class="progress-bar">`;
+  for (let i=1;i<=totalSteps;i++) {
+    let cls = i < state.step ? "done" : i === state.step ? "active" : "";
+    html += `<div class="progress-segment ${cls}"></div>`;
+  }
+  html += `</div>`;
+
+  if (state.step === 1) {
+    html += `<div class="step-label">Passo 1 di 4</div>
+    <div class="step-title">Cosa vuoi comprare?</div>
+    <div class="step-sub">Scegli la categoria del capo</div>
+    <div class="chip-grid">`;
+    for (const [key, def] of Object.entries(SIZES)) {
+      html += `<button class="chip${state.category===key?' sel':''}" onclick="selectCategory('${key}')">
+        <span class="chip-icon">${GARMENT_ICONS[key]}</span>
+        <span class="chip-label">${def.label}</span>
+        <span class="chip-sub">${GARMENT_SUBS[key]}</span>
+      </button>`;
+    }
+    html += `</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(2)" ${!state.category?'disabled':''}>Continua →</button>
+    </div>`;
+  }
+
+  else if (state.step === 2) {
+    const def = SIZES[state.category];
+    const genders = def.gender;
+    html += `<div class="step-label">Passo 2 di 4</div>
+    <div class="step-title">Per chi è?</div>
+    <div class="step-sub">La taglia cambia in base al sesso e al sistema usato</div>
+    <div class="chip-grid">`;
+    for (const g of genders) {
+      const icons = {M:"🧑",F:"👩",K:"👦",U:"🤝"};
+      html += `<button class="chip${state.gender===g?' sel':''}" onclick="selectGender('${g}')">
+        <span class="chip-icon">${icons[g]}</span>
+        <span class="chip-label">${GENDER_LABELS[g]}</span>
+      </button>`;
+    }
+    html += `</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Indietro</button>
+      <button class="btn btn-primary" onclick="goStep(3)" ${!state.gender?'disabled':''}>Continua →</button>
+    </div>`;
+  }
+
+  else if (state.step === 3) {
+    const def = SIZES[state.category];
+    const gender = state.gender === "U" ? "M" : state.gender;
+    const fields = def.fields[gender] || def.fields["M"] || [];
+    const profile = state.profile;
+
+    html += `<div class="step-label">Passo 3 di 4</div>
+    <div class="step-title">Le tue misure</div>
+    <div class="step-sub">Misura prima, non indovinare — 2 cm di differenza possono cambiare la taglia</div>`;
+
+    // Brand selector
+    const allBrands = Object.keys(BRAND_DB).sort();
+    html += `<div class="fields-grid">
+      <div class="field-group">
+        <div class="field-label">Brand <span class="field-opt">opzionale</span></div>
+        <div class="brand-search-wrap">
+          <input class="field-input" id="brand-input" type="text" placeholder="Cerca brand (es. Zara, Nike...)"
+            value="${state.brand||''}"
+            oninput="filterBrands(this.value)" onfocus="showDropdown()" autocomplete="off">
+          <div class="brand-dropdown" id="brand-dropdown">
+            ${allBrands.map(b => `<div class="brand-option" onclick="selectBrand('${b}')">
+              ${b}<span class="brand-cat">${BRAND_DB[b].category}</span>
+            </div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+
+    // Measure fields
+    fields.forEach(f => {
+      const profileVal = profile?.[f.id] || "";
+      const val = state.values[f.id] !== undefined ? state.values[f.id] : profileVal;
+      const skipped = !!state.skipped[f.id];
+      html += `<div class="field-group">
+        <div class="field-label">
+          ${f.label} <span style="color:var(--text-faint);font-weight:400;font-size:12px">(${f.unit})</span>
+          ${!f.required?`<span class="field-opt">opzionale</span>`:''}
+          ${TOOLTIPS[f.tooltip]?`<button class="info-btn" onclick="openTooltip('${f.tooltip}')" title="Come misurare">i</button>`:''}
+        </div>
+        <input class="field-input ${skipped?'':''}${f.required && !val && !skipped?' ':''}}"
+          type="number" id="inp-${f.id}" value="${val}"
+          placeholder="es. ${f.id==='chest'?96:f.id==='waist'?82:f.id==='height'?175:f.id==='foot'?26.5:f.id==='head'?57:f.id==='diameter'?17.2:''}"
+          step="0.5" inputmode="decimal"
+          ${skipped?"disabled style='opacity:.4'":""}
+          onchange="state.values['${f.id}']=this.value">`;
+      if (!f.required) {
+        html += `<label class="skip-row">
+          <input type="checkbox" ${skipped?'checked':''} onchange="toggleSkip('${f.id}',this.checked)">
+          Non conosco questa misura
+        </label>`;
+      }
+      html += `</div>`;
+    });
+
+    // Fit preference (not for shoes, rings, accessories)
+    const fitCategories = ["tshirt","pants","dress","jacket","swimwear"];
+    if (fitCategories.includes(state.category)) {
+      html += `<div class="field-group">
+        <div class="field-label">Vestibilità preferita</div>
+        <div class="fit-chips">
+          ${Object.entries(FIT_LABELS).map(([k,v])=>`<button class="fit-chip${state.fit===k?' sel':''}" onclick="state.fit='${k}';render()">${v}</button>`).join("")}
+        </div>
+      </div>`;
+    }
+
+    html += `</div>`; // fields-grid
+
+    // Save profile
+    html += `<div class="save-profile-row">
+      <p>💾 Salvare le misure per i prossimi utilizzi?</p>
+      <label class="toggle">
+        <input type="checkbox" ${state.saveProfile?'checked':''} onchange="state.saveProfile=this.checked">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>`;
+
+    html += `<div class="btn-row">
+      <button class="btn btn-ghost" onclick="goStep(2)">← Indietro</button>
+      <button class="btn btn-primary" onclick="doCalc()">Calcola taglia →</button>
+    </div>`;
+  }
+
+  else if (state.step === 4) {
+    const result = calcResult();
+    if (!result) {
+      html += `<div class="step-label">Risultato</div>
+      <div class="step-title">Dati insufficienti</div>
+      <div class="step-sub">Inserisci almeno la misura principale per ottenere il risultato.</div>
+      <div class="btn-row"><button class="btn btn-ghost" onclick="goStep(3)">← Modifica misure</button></div>`;
+    } else {
+      const confLabels = { high:"✓ Alta confidenza", mid:"⚠ Potrebbe variare", low:"Verifica consigliata" };
+      const confClass = { high:"conf-high", mid:"conf-mid", low:"conf-low" };
+      const def = SIZES[state.category];
+      const brandNote = state.brand
+        ? `<div class="notice notice-info">📌 Brand selezionato: <strong>${state.brand}</strong>. Le taglie mostrate sono basate su tabelle standard internazionali — il risultato è una buona stima, ma verifica sempre la tabella taglie ufficiale del brand.</div>`
+        : "";
+
+      html += `<div class="step-label">Passo 4 di 4 — Risultato</div>
+      <div class="result-hero">
+        <div class="result-size-label">${def.label} · ${GENDER_LABELS[state.gender]}</div>
+        <div class="result-size-main">${result.primary}</div>
+        ${result.range ? `<div class="result-size-range">oppure ${result.range}</div>` : ""}
+        <div><span class="result-conf ${confClass[result.confidence]}">${confLabels[result.confidence]}</span></div>
+      </div>`;
+
+      if (result.equivs.length > 1) {
+        html += `<p style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px">Equivalenze internazionali</p>
+        <div class="equiv-grid">`;
+        result.equivs.forEach(e => {
+          html += `<div class="equiv-card"><div class="equiv-system">${e.system}</div><div class="equiv-val">${e.val}</div></div>`;
+        });
+        html += `</div>`;
+      }
+
+      result.notices.forEach(n => {
+        html += `<div class="notice notice-${n.type}">${n.text}</div>`;
+      });
+
+      if (brandNote) html += brandNote;
+
+      html += `<div class="btn-row" style="margin-top:1.25rem">
+        <button class="btn btn-ghost" onclick="goStep(3)">← Modifica</button>
+        <button class="btn btn-ghost" onclick="reset()">Ricomincia</button>
+      </div>`;
+    }
+  }
+
+  root.innerHTML = html;
+  bindDropdownClose();
+}
+
+// ─── AZIONI ──────────────────────────────────────────────────────────────────
+function selectCategory(cat) {
+  state.category = cat;
+  state.gender = null;
+  state.values = {};
+  state.skipped = {};
+  const def = SIZES[cat];
+  if (def.gender.length === 1) { state.gender = def.gender[0]; }
+  render();
+  setTimeout(() => goStep(def.gender.length === 1 ? 3 : 2), 120);
+}
+
+function selectGender(g) {
+  state.gender = g;
+  state.values = {};
+  state.skipped = {};
+  render();
+  setTimeout(() => goStep(3), 120);
+}
+
+function goStep(n) {
+  state.step = n;
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function toggleSkip(fieldId, val) {
+  state.skipped[fieldId] = val;
+  if (val) delete state.values[fieldId];
+  render();
+}
+
+function doCalc() {
+  // Collect current values from inputs
+  const def = SIZES[state.category];
+  const gender = state.gender === "U" ? "M" : state.gender;
+  const fields = def.fields[gender] || def.fields["M"] || [];
+  fields.forEach(f => {
+    const el = document.getElementById("inp-"+f.id);
+    if (el && !state.skipped[f.id]) state.values[f.id] = el.value;
+  });
+
+  // Save profile if requested
+  if (state.saveProfile) {
+    const profile = {};
+    fields.forEach(f => { if (state.values[f.id]) profile[f.id] = state.values[f.id]; });
+    localStorage.setItem("sf_profile", JSON.stringify(profile));
+    state.profile = profile;
+  }
+
+  goStep(4);
+}
+
+function reset() {
+  state = {
+    step: 1, category: null, gender: null, fit: "regular",
+    brand: null, values: {}, skipped: {},
+    profile: JSON.parse(localStorage.getItem("sf_profile") || "null"),
+    saveProfile: false,
+  };
+  render();
+}
+
+// ─── BRAND DROPDOWN ──────────────────────────────────────────────────────────
+function filterBrands(q) {
+  state.brand = null;
+  const dd = document.getElementById("brand-dropdown");
+  if (!dd) return;
+  const lower = q.toLowerCase();
+  const all = Object.keys(BRAND_DB).sort();
+  const filtered = q ? all.filter(b => b.toLowerCase().includes(lower)) : all;
+  dd.innerHTML = filtered.length
+    ? filtered.map(b => `<div class="brand-option" onclick="selectBrand('${b}')">${b}<span class="brand-cat">${BRAND_DB[b].category}</span></div>`).join("")
+    : `<div class="brand-option" style="color:var(--text-faint)">Nessun brand trovato</div>`;
+  dd.classList.add("open");
+}
+
+function showDropdown() {
+  const dd = document.getElementById("brand-dropdown");
+  if (dd) dd.classList.add("open");
+}
+
+function selectBrand(b) {
+  state.brand = b;
+  const inp = document.getElementById("brand-input");
+  if (inp) inp.value = b;
+  const dd = document.getElementById("brand-dropdown");
+  if (dd) dd.classList.remove("open");
+}
+
+function bindDropdownClose() {
+  document.addEventListener("click", function handler(e) {
+    const wrap = document.querySelector(".brand-search-wrap");
+    if (wrap && !wrap.contains(e.target)) {
+      const dd = document.getElementById("brand-dropdown");
+      if (dd) dd.classList.remove("open");
+    }
+  }, { once: true });
+}
+
+// ─── TOOLTIP ─────────────────────────────────────────────────────────────────
+function openTooltip(key) {
+  const tt = TOOLTIPS[key];
+  if (!tt) return;
+  document.getElementById("tt-title").textContent = tt.title;
+  document.getElementById("tt-body").innerHTML = `${tt.svg}<p>${tt.desc}</p>`;
+  document.getElementById("tooltip-overlay").classList.add("open");
+}
+
+function closeTooltip(e, force) {
+  if (force || !e || e.target === document.getElementById("tooltip-overlay")) {
+    document.getElementById("tooltip-overlay").classList.remove("open");
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
